@@ -8,28 +8,29 @@ import {
   RotateCcw,
   Search,
   Trash2,
-} from 'lucide-react';
-import { useState } from 'react';
+} from "lucide-react";
+import {useState} from "react";
 import type {
   GuidanceSession,
   TimeCalculationMode,
   TimeConfig,
-} from '../types/guidance';
-import {
-  formatHariTanggal,
-  formatTimeRange,
-} from '../utils/timeUtils';
+} from "../types/guidance";
+import {formatHariTanggal, formatTimeRange} from "../utils/timeUtils";
+import {NumberInput} from "./NumberInput";
 
 interface ScheduleTableProps {
   sessions: GuidanceSession[];
   timeConfig: TimeConfig;
-  onUpdateTimeConfig: (patch: Partial<TimeConfig>, resetCustomStarts?: boolean) => void;
+  onUpdateTimeConfig: (
+    patch: Partial<TimeConfig>,
+    resetCustomStarts?: boolean,
+  ) => void;
   onRecalculateAll: () => void;
   onAddSession: () => void;
   onUpdateSession: (id: string, patch: Partial<GuidanceSession>) => void;
   onDeleteSession: (id: string) => void;
   onDuplicateSession: (id: string) => void;
-  onMoveSession: (id: string, direction: 'up' | 'down') => void;
+  onMoveSession: (id: string, direction: "up" | "down") => void;
   onOpenBatchModal: () => void;
 }
 
@@ -47,16 +48,16 @@ export function ScheduleTable({
   onMoveSession,
   onOpenBatchModal,
 }: ScheduleTableProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredSessions = sessions
-    .map((session, originalIndex) => ({ session, originalIndex }))
-    .filter(({ session }) => {
+    .map((session, originalIndex) => ({session, originalIndex}))
+    .filter(({session}) => {
       if (!normalizedQuery) return true;
       const formattedDate = formatHariTanggal(
         session.date,
-        timeConfig.dateFormat
+        timeConfig.dateFormat,
       ).toLowerCase();
       return (
         session.materi.toLowerCase().includes(normalizedQuery) ||
@@ -86,7 +87,7 @@ export function ScheduleTable({
                 type="time"
                 value={timeConfig.defaultStartTime}
                 onChange={(e) =>
-                  onUpdateTimeConfig({ defaultStartTime: e.target.value })
+                  onUpdateTimeConfig({defaultStartTime: e.target.value})
                 }
                 className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 focus:outline-none sm:w-32"
               />
@@ -100,20 +101,15 @@ export function ScheduleTable({
                 Durasi Sesi (menit)
               </label>
               <div className="mt-1 flex items-center gap-1.5">
-                <input
+                <NumberInput
                   id="quick-duration"
-                  type="number"
+                  value={timeConfig.defaultDurationMinutes}
                   min={5}
                   max={480}
                   step={5}
-                  value={timeConfig.defaultDurationMinutes}
-                  onChange={(e) =>
-                    onUpdateTimeConfig({
-                      defaultDurationMinutes: Math.max(
-                        5,
-                        Number(e.target.value) || 30
-                      ),
-                    })
+                  fallback={30}
+                  onChange={(val) =>
+                    onUpdateTimeConfig({defaultDurationMinutes: val})
                   }
                   className="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 focus:outline-none"
                 />
@@ -121,13 +117,13 @@ export function ScheduleTable({
                   aria-label="Pilih preset durasi"
                   value={
                     DURATION_QUICK_OPTIONS.includes(
-                      timeConfig.defaultDurationMinutes
+                      timeConfig.defaultDurationMinutes,
                     )
                       ? String(timeConfig.defaultDurationMinutes)
-                      : 'custom'
+                      : "custom"
                   }
                   onChange={(e) => {
-                    if (e.target.value !== 'custom') {
+                    if (e.target.value !== "custom") {
                       onUpdateTimeConfig({
                         defaultDurationMinutes: Number(e.target.value),
                       });
@@ -141,7 +137,7 @@ export function ScheduleTable({
                     </option>
                   ))}
                   {!DURATION_QUICK_OPTIONS.includes(
-                    timeConfig.defaultDurationMinutes
+                    timeConfig.defaultDurationMinutes,
                   ) && <option value="custom">Kustom</option>}
                 </select>
               </div>
@@ -154,19 +150,15 @@ export function ScheduleTable({
               >
                 Jeda Antar Sesi (mnt)
               </label>
-              <input
+              <NumberInput
                 id="quick-break"
-                type="number"
+                value={timeConfig.breakMinutes}
                 min={0}
                 max={180}
                 step={5}
-                value={timeConfig.breakMinutes}
-                disabled={timeConfig.mode !== 'chain-per-date'}
-                onChange={(e) =>
-                  onUpdateTimeConfig({
-                    breakMinutes: Math.max(0, Number(e.target.value) || 0),
-                  })
-                }
+                fallback={0}
+                disabled={timeConfig.mode !== "chain-per-date"}
+                onChange={(val) => onUpdateTimeConfig({breakMinutes: val})}
                 className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400 sm:w-28"
               />
             </div>
@@ -273,11 +265,12 @@ export function ScheduleTable({
         ) : filteredSessions.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm font-medium text-slate-800">
-              Tidak ada sesi yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;.
+              Tidak ada sesi yang cocok dengan pencarian &ldquo;{searchQuery}
+              &rdquo;.
             </p>
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={() => setSearchQuery("")}
               className="mt-3 text-xs font-medium text-blue-700 hover:underline"
             >
               Tampilkan semua sesi
@@ -296,15 +289,15 @@ export function ScheduleTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filteredSessions.map(({ session, originalIndex }) => {
+                {filteredSessions.map(({session, originalIndex}) => {
                   const formattedDate = formatHariTanggal(
                     session.date,
-                    timeConfig.dateFormat
+                    timeConfig.dateFormat,
                   );
                   const formattedTime = formatTimeRange(
                     session.startTime,
                     session.durationMinutes,
-                    timeConfig.timezone
+                    timeConfig.timezone,
                   );
 
                   return (
@@ -370,23 +363,19 @@ export function ScheduleTable({
                             className="w-24 rounded border border-slate-200 bg-slate-50 px-1.5 py-1 font-mono text-xs text-slate-800 tabular-nums focus:border-blue-600 focus:bg-white focus:outline-none"
                           />
                           <div className="flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-1 focus-within:border-blue-600 focus-within:bg-white">
-                            <input
-                              type="number"
+                            <NumberInput
+                              aria-label={`Durasi menit sesi ${originalIndex + 1}`}
+                              value={session.durationMinutes}
                               min={5}
                               max={480}
                               step={5}
-                              aria-label={`Durasi menit sesi ${originalIndex + 1}`}
-                              value={session.durationMinutes}
-                              onChange={(e) => {
-                                const val = Math.max(
-                                  5,
-                                  Number(e.target.value) || 5
-                                );
+                              fallback={session.durationMinutes}
+                              onChange={(val) =>
                                 onUpdateSession(session.id, {
                                   durationMinutes: val,
                                   useDefaultDuration: false,
-                                });
-                              }}
+                                })
+                              }
                               className="w-11 bg-transparent font-mono text-xs text-slate-800 tabular-nums focus:outline-none"
                             />
                             <span className="text-[11px] text-slate-500">
@@ -411,11 +400,13 @@ export function ScheduleTable({
                           )}
                         </div>
                         <p className="mt-1 text-[11px] text-slate-500">
-                          {session.customStartTime ? 'Jam mulai kustom' : 'Otomatis'}
+                          {session.customStartTime
+                            ? "Jam mulai kustom"
+                            : "Otomatis"}
                           <span aria-hidden="true"> · </span>
                           {session.useDefaultDuration
-                            ? 'Durasi default'
-                            : 'Durasi kustom'}
+                            ? "Durasi default"
+                            : "Durasi kustom"}
                         </p>
                       </td>
 
@@ -424,8 +415,10 @@ export function ScheduleTable({
                         <div className="inline-flex items-center justify-end gap-0.5">
                           <button
                             type="button"
-                            onClick={() => onMoveSession(session.id, 'up')}
-                            disabled={originalIndex === 0 || Boolean(normalizedQuery)}
+                            onClick={() => onMoveSession(session.id, "up")}
+                            disabled={
+                              originalIndex === 0 || Boolean(normalizedQuery)
+                            }
                             title="Geser ke atas"
                             aria-label="Geser ke atas"
                             className="rounded p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
@@ -434,7 +427,7 @@ export function ScheduleTable({
                           </button>
                           <button
                             type="button"
-                            onClick={() => onMoveSession(session.id, 'down')}
+                            onClick={() => onMoveSession(session.id, "down")}
                             disabled={
                               originalIndex === sessions.length - 1 ||
                               Boolean(normalizedQuery)
