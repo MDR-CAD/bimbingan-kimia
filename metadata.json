@@ -1,0 +1,6 @@
+{
+  "name": "Jurnal Bimbingan Akademik",
+  "description": "Sistem penyusunan jadwal dan jurnal bimbingan otomatis berbasis durasi sesi dengan ekspor langsung ke dokumen Word (.docx).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
